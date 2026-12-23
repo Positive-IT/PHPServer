@@ -1,0 +1,2 @@
+config/vhosts/*/expose-env.conf
+config/vhosts/*/docker-logs.conf

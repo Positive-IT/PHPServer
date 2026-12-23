@@ -1,0 +1,159 @@
+name: wizard_php_stack
+
+services:
+  adminer:
+    container_name: adminer
+    image: adminer:latest
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.adminer.rule=Host(`adminer.localhost`)
+      - traefik.http.services.adminer.loadbalancer.server.port=8080
+    depends_on:
+      - mysql
+    restart: always
+
+  mysql:
+    container_name: mysql
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: always
+
+  php_8_1_server:
+    container_name: php_8_1_server
+    image: thecodingmachine/php:8.1-v5-apache
+    environment:
+      - PHP_EXTENSION_PDO_MYSQL=1
+      - PHP_EXTENSION_GD=1
+      - PHP_EXTENSION_BCMATH=1
+      - PHP_EXTENSION_ZIP=1
+      - PHP_EXTENSION_INTL=1
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.wizardcart.rule=Host(`wizardcart.localhost`)
+      - traefik.http.routers.wizardcart.service=php_8_1_server
+      - traefik.http.routers.updatecart.rule=Host(`updatecart.localhost`)
+      - traefik.http.routers.updatecart.service=php_8_1_server
+      - traefik.http.services.php_8_1_server.loadbalancer.server.port=80
+    volumes:
+      - ./config/vhosts/php81:/etc/apache2/sites-enabled
+      - ../WizardCart:/var/www/wizardcart
+      - ../UpdateCart:/var/www/updatecart
+    depends_on:
+      - mysql
+    restart: always
+
+  php_8_3_server:
+    container_name: php_8_3_server
+    image: thecodingmachine/php:8.3-v5-apache
+    environment:
+      - PHP_EXTENSION_PDO_MYSQL=1
+      - PHP_EXTENSION_GD=1
+      - PHP_EXTENSION_BCMATH=1
+      - PHP_EXTENSION_ZIP=1
+      - PHP_EXTENSION_INTL=1
+      - PHP_EXTENSION_SOAP=1
+      - PHP_EXTENSION_IMAP=1
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.wizardnikzobilling.rule=Host(`billing.wizardnikzo.localhost`) || Host(`billing.wizardnikzo.test`)
+      - traefik.http.routers.wizardnikzobilling.service=php_8_3_server
+      - traefik.http.routers.wizardpos.rule=Host(`wizardpos.localhost`)
+      - traefik.http.routers.wizardpos.service=php_8_3_server
+      - traefik.http.services.php_8_3_server.loadbalancer.server.port=80
+    volumes:
+      - ./config/vhosts/php83:/etc/apache2/sites-enabled
+      - ./scripts/php83-startup.sh:/etc/container/startup.sh
+      - ../WizardNikzo:/var/www/wizardnikzo
+      - ../WizardPOS:/var/www/wizardpos
+    networks:
+      default:
+        aliases:
+          - billing.wizardnikzo.test
+    depends_on:
+      - mysql
+    restart: always
+
+  php_8_5_server:
+    container_name: php_8_5_server
+    image: thecodingmachine/php:8.5-v5-apache
+    environment:
+      - PHP_EXTENSION_PDO_MYSQL=1
+      - PHP_EXTENSION_GD=1
+      - PHP_EXTENSION_BCMATH=1
+      - PHP_EXTENSION_ZIP=1
+      - PHP_EXTENSION_INTL=1
+      - PHP_EXTENSION_IMAGICK=1
+      - PHP_EXTENSION_GMP=1
+      - PHP_EXTENSION_GMAGICK=1
+      - PHP_EXTENSION_SODIUM=1
+      - PHP_EXTENSION_TIDY=1
+      - PHP_INI_UPLOAD_MAX_FILESIZE=30M
+      - PHP_INI_POST_MAX_SIZE=32M
+      - CRON_USER_WIZARDNIKZO_SCHEDULE=docker
+      - CRON_SCHEDULE_WIZARDNIKZO_SCHEDULE=* * * * *
+      - CRON_COMMAND_WIZARDNIKZO_SCHEDULE=cd /var/www/wizardnikzo && php artisan schedule:run >> storage/logs/schedule.log 2>&1
+      - CRON_USER_WIZARDNIKZO_QUEUE=docker
+      - CRON_SCHEDULE_WIZARDNIKZO_QUEUE=* * * * *
+      - CRON_COMMAND_WIZARDNIKZO_QUEUE=cd /var/www/wizardnikzo && flock -n storage/framework/queue-worker.lock php artisan queue:work --queue=default,heartbeat --tries=3 --sleep=1 --max-time=3600 >> storage/logs/queue.log 2>&1
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.wizardnikzo.rule=Host(`wizardnikzo.localhost`)
+      - traefik.http.routers.wizardnikzo.service=php_8_5_server
+      - traefik.http.routers.wizardlms.rule=Host(`wizardlms.localhost`)
+      - traefik.http.routers.wizardlms.service=php_8_5_server
+      - traefik.http.routers.needsfast.rule=Host(`needsfast.localhost`)
+      - traefik.http.routers.needsfast.service=php_8_5_server
+      - traefik.http.services.php_8_5_server.loadbalancer.server.port=80
+    volumes:
+      - ./config/vhosts/php85:/etc/apache2/sites-enabled
+      - ../WizardNikzo:/var/www/wizardnikzo
+      - ../WizardLMS:/var/www/wizardlms
+      - ../NeedsFast:/var/www/needsfast
+    depends_on:
+      - mysql
+      - redis
+    restart: always
+
+  redis:
+    container_name: redis
+    image: redis:7-alpine
+    restart: always
+
+  static_server:
+    container_name: static_server
+    image: nginx:alpine
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.nodeserver.rule=Host(`nodeserver.localhost`)
+      - traefik.http.routers.nodeserver.service=static_server
+      - traefik.http.routers.phpserver.rule=Host(`phpserver.localhost`)
+      - traefik.http.routers.phpserver.service=static_server
+      - traefik.http.services.static_server.loadbalancer.server.port=80
+    volumes:
+      - ./config/vhosts/static/default.conf:/etc/nginx/conf.d/default.conf
+      - ./node-server-showcase.html:/usr/share/nginx/html/node-server-showcase.html
+      - ./php-server-showcase.html:/usr/share/nginx/html/php-server-showcase.html
+    restart: always
+
+  traefik:
+    image: traefik:v3
+    container_name: traefik
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+    ports:
+      - "80:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: always
+
+volumes:
+  mysql_data:

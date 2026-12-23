@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Node.js Server Showcase</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+  *,*::before,*::after{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;}
+  a{cursor:pointer;}
+  a:focus-visible,button:focus-visible{outline:3px solid #16a34a;outline-offset:3px;border-radius:6px;}
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.is-visible{opacity:1;transform:none;}
+  .lift{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;}
+  .lift:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(13,92,55,.16);border-color:#16a34a;}
+  .cta-solid{transition:background-color .2s ease,transform .2s ease;}
+  .cta-solid:hover{background:#ffffff;transform:translateY(-2px);}
+  .cta-ghost{transition:background-color .2s ease,border-color .2s ease;}
+  .cta-ghost:hover{background:rgba(255,255,255,.14);border-color:#eafff2;}
+  @media (max-width:640px){
+    .hero-title{font-size:32px !important;}
+    .section-pad{padding-left:16px !important;padding-right:16px !important;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1 !important;transform:none !important;transition:none !important;}
+    .lift,.cta-solid,.cta-ghost{transition:none !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body style="font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0b1a12;background:#f2fbf5;line-height:1.6;">
+
+  <header class="section-pad" style="background:linear-gradient(135deg,#062e1c 0%,#0d5c37 60%,#16a34a 100%);color:#eafff2;padding:76px 24px 96px;text-align:center;">
+    <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.5px;text-transform:uppercase;">
+      <span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#7bffb0;display:inline-block;"></span>
+      Runtime &middot; V8 &middot; Non-blocking I/O
+    </div>
+    <h1 class="hero-title" style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:24px 0 14px;font-size:46px;font-weight:700;letter-spacing:-1.5px;">Node.js Server</h1>
+    <p style="margin:0 auto;max-width:60ch;font-size:18px;color:#c9f5db;">
+      An event-driven JavaScript runtime built on Chrome&rsquo;s V8 engine. One language across the stack, an
+      asynchronous core, and the largest package ecosystem in software.
+    </p>
+    <div style="margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <a class="cta-solid" href="https://nodejs.org" style="background:#eafff2;color:#0d5c37;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:10px;">Get Started</a>
+      <a class="cta-ghost" href="https://nodejs.org/api" style="background:transparent;color:#eafff2;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:10px;border:1px solid rgba(255,255,255,.4);">API Docs</a>
+    </div>
+  </header>
+
+  <main class="section-pad" style="max-width:1024px;margin:-52px auto 0;padding:0 24px 72px;">
+
+    <section aria-label="Core capabilities" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;">
+      <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+        <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">Non-blocking I/O</h3>
+        <p style="margin:0;font-size:14px;color:#385a49;">A single-threaded event loop offloads file, network, and timer work so thousands of connections stay responsive.</p>
+      </div>
+      <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>
+        <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">npm ecosystem</h3>
+        <p style="margin:0;font-size:14px;color:#385a49;">Over two million packages. Reach for a tested library instead of reinventing infrastructure.</p>
+      </div>
+      <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>
+        <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">One language</h3>
+        <p style="margin:0;font-size:14px;color:#385a49;">JavaScript and TypeScript from browser to API to build scripts. Shared models, shared validation.</p>
+      </div>
+      <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">Streaming &amp; real-time</h3>
+        <p style="margin:0;font-size:14px;color:#385a49;">First-class streams and WebSocket support make chat, live feeds, and proxies natural to build.</p>
+      </div>
+      <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13M9 13l12-2M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+        <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">Built-in tooling</h3>
+        <p style="margin:0;font-size:14px;color:#385a49;">A test runner, watch mode, permission model, and <code>.env</code> loader now ship with the runtime &mdash; fewer dependencies to wire up.</p>
+      </div>
+      <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20M4.5 6.5A9 9 0 0 1 12 3a9 9 0 0 1 7.5 3.5M4.5 17.5A9 9 0 0 0 12 21a9 9 0 0 0 7.5-3.5"/></svg>
+        <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">Runs everywhere</h3>
+        <p style="margin:0;font-size:14px;color:#385a49;">The same binary runs on Linux, macOS, and Windows, and drops cleanly into containers and every major serverless platform.</p>
+      </div>
+    </section>
+
+    <section aria-label="Example server" class="reveal" style="background:#0b1a12;color:#d7ffe6;border-radius:16px;padding:28px;margin-top:40px;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;overflow-x:auto;">
+      <div style="color:#6ee7a0;margin-bottom:10px;">// server.js &mdash; minimal HTTP server</div>
+<pre style="margin:0;white-space:pre;color:#e8ffef;">import { createServer } from 'node:http';
+
+const server = createServer((req, res) =&gt; {
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ message: 'Hello from Node.js', path: req.url }));
+});
+
+server.listen(3000, () =&gt; console.log('Listening on http://localhost:3000'));</pre>
+    </section>
+
+    <section aria-label="Runtime internals" style="margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;text-align:center;">
+      <div class="reveal" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:22px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:26px;font-weight:700;color:#16a34a;">V8</div>
+        <div style="font-size:13px;color:#385a49;">JIT-compiled JavaScript engine</div>
+      </div>
+      <div class="reveal" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:22px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:26px;font-weight:700;color:#16a34a;">libuv</div>
+        <div style="font-size:13px;color:#385a49;">Cross-platform async I/O layer</div>
+      </div>
+      <div class="reveal" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:22px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:26px;font-weight:700;color:#16a34a;">ESM</div>
+        <div style="font-size:13px;color:#385a49;">Native modules, top-level await</div>
+      </div>
+      <div class="reveal" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:22px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:26px;font-weight:700;color:#16a34a;">Workers</div>
+        <div style="font-size:13px;color:#385a49;">True parallelism for CPU work</div>
+      </div>
+    </section>
+
+    <section class="reveal" style="margin-top:44px;background:#fff;border:1px solid #d5ecdd;border-radius:16px;padding:28px;">
+      <h2 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:0 0 16px;font-size:22px;color:#0d5c37;">Where it fits</h2>
+      <ul style="margin:0;padding-left:20px;color:#385a49;font-size:14.5px;">
+        <li style="margin-bottom:8px;">JSON REST and GraphQL APIs with Express, Fastify, or NestJS</li>
+        <li style="margin-bottom:8px;">Real-time services: chat, collaboration, live dashboards</li>
+        <li style="margin-bottom:8px;">API gateways and backend-for-frontend layers</li>
+        <li style="margin-bottom:8px;">Build tooling, CLIs, and serverless functions</li>
+      </ul>
+    </section>
+
+    <section aria-label="In production" style="margin-top:44px;">
+      <h2 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:0 0 16px;font-size:22px;color:#0d5c37;">In production</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;">
+        <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V7l9-4 9 4v14M3 21h18M9 21v-6h6v6"/></svg>
+          <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">Nginx front door</h3>
+          <p style="margin:0;font-size:14px;color:#385a49;">Nginx terminates TLS, serves static assets and compresses responses, then forwards dynamic requests to Node on a local port with <code>proxy_pass</code>.</p>
+        </div>
+        <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M4 12l4-4M4 12l4 4M20 6v12"/></svg>
+          <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">Reverse proxy</h3>
+          <p style="margin:0;font-size:14px;color:#385a49;">One public entry point hides the app topology, adds request/response headers, rate limiting, gzip, and edge caching, and lets you deploy new versions behind a stable address.</p>
+        </div>
+        <div class="reveal lift" style="background:#fff;border:1px solid #d5ecdd;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,92,55,.08);">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v6M5 21v-4M19 21v-4M5 17a7 7 0 0 1 14 0M4 21h2M11 21h2M18 21h2"/></svg>
+          <h3 style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;margin:12px 0 8px;font-size:16px;color:#0d5c37;">Load balancer</h3>
+          <p style="margin:0;font-size:14px;color:#385a49;">Node is single-threaded, so run one process per core (<code>cluster</code>, PM2, or containers) and spread traffic across them with an <code>upstream</code> block using <code>least_conn</code> and passive health checks.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Nginx configuration" class="reveal" style="background:#0b1a12;color:#d7ffe6;border-radius:16px;padding:28px;margin-top:24px;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;overflow-x:auto;">
+      <div style="color:#6ee7a0;margin-bottom:10px;"># /etc/nginx/conf.d/app.conf &mdash; reverse proxy + load balancing</div>
+<pre style="margin:0;white-space:pre;color:#e8ffef;">upstream node_app {
+    least_conn;
+    server 127.0.0.1:3000 max_fails=3 fail_timeout=15s;
+    server 127.0.0.1:3001 max_fails=3 fail_timeout=15s;
+    server 127.0.0.1:3002 backup;
+    keepalive 32;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name example.com;
+
+    location /assets/ { root /var/www/app/public; expires 30d; }
+
+    location / {
+        proxy_pass         http://node_app;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   Upgrade           $http_upgrade;
+        proxy_set_header   Connection        "upgrade";
+        proxy_next_upstream error timeout http_502 http_503;
+    }
+}</pre>
+    </section>
+
+  </main>
+
+  <footer class="section-pad" style="text-align:center;padding:34px 24px 52px;color:#6b8a78;font-size:13px;">
+    Built as a static showcase page &middot; Node.js is a trademark of the OpenJS Foundation
+  </footer>
+
+<script>
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = document.querySelectorAll('.reveal');
+    if (reduce || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    items.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+
+</body>
+</html>
